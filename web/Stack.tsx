@@ -1,6 +1,6 @@
 // The decision stack on the web (docs/cards.md "Decision stack"): the card that waits now, with its prepared plain
 // words and risks, its media (before and after), the person's questions and the agent's answers (CardQA.tsx), the keys
-// (1–9 pick, ⌥1–9 or "?" a question on an option, . custom instructions, W explain, → skip, ← back,
+// (1–9 pick, ⌥1–9 or "?" a question on an option, ⌘I custom instructions, W explain, → skip, ← back,
 // B overview, Z undo), and the overview of
 // every card with its state. The rules (which card, which order) are web/stack.ts; the server checks every pick.
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -16,7 +16,7 @@ import { safeHref } from "./links.ts";
 import { history as undoHistory, record } from "./undo.ts";
 import { isTyping } from "./typing.ts";
 import { flashNote } from "./shot.ts";
-import { ariaKeys } from "./keys.ts";
+import { ariaKeys, modKey } from "./keys.ts";
 import { stepOf, stepText } from "./keymap.ts";
 import { STACK_INSTRUCTIONS_KEY } from "./keymap.data.ts";
 import { askingCard, countsOf, currentOf, nextAfter, positionOf, shownCards, stackLine, STATE_WORD, undoKind, waitingCard, waitsFor, type StackEv } from "./stack.ts";
@@ -209,8 +209,17 @@ export function StackDock({ task, stack, onUndo }: { task: Task; stack: StackEv;
       if (!overview) void keys.current.pick((e as CustomEvent<number>).detail - 1);
     };
     const letters = (e: KeyboardEvent) => {
-      if (overview || finishing || !root.current?.getClientRects().length || e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || isTyping(e) || document.querySelector("[role=dialog]")) return;
-      const step = stepOf(e);
+      if (overview || finishing || !root.current?.getClientRects().length || e.defaultPrevented || e.isComposing || isTyping(e) || document.querySelector("[role=dialog]")) return;
+      if (modKey(e) && !(e.metaKey && e.ctrlKey)) {
+        const step = stepOf(e);
+        if (step && stepText(step) === STACK_INSTRUCTIONS_KEY) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (!e.repeat) keys.current.toggleComment();
+          return;
+        }
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       if (e.key === "Escape" && keys.current.commentOpen) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -220,12 +229,10 @@ export function StackDock({ task, stack, onUndo }: { task: Task; stack: StackEv;
       const arrow = e.key === "ArrowRight" || e.key === "ArrowLeft";
       if (arrow && document.activeElement?.closest(".rp-tabs")) return;
       const explain = e.key.toLowerCase() === "w";
-      const instructions = step && stepText(step) === STACK_INSTRUCTIONS_KEY;
-      if (!instructions && !explain && !arrow) return;
+      if (!explain && !arrow) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (instructions) keys.current.toggleComment();
-      else if (explain) keys.current.plain();
+      if (explain) keys.current.plain();
       else keys.current.navigate(e.key === "ArrowRight" ? 1 : -1);
     };
     window.addEventListener(DOCK_KEY, num);

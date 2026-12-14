@@ -66,7 +66,7 @@ const CREATING = 'body[data-creating]';
 const COMPOSER = '.composer'; // a task's reply box
 const STACK = '.stack-card'; // the decision stack
 const TOAST_NEXT = '.toast-btn[data-hint="next"]'; // the toast's Next task when its key is available
-export const STACK_INSTRUCTIONS_KEY = '.';
+export const STACK_INSTRUCTIONS_KEY = '⌘I';
 const PEEK = '.peek'; // the priority task's pop-up
 const PANEL_TABS = '.rp-tabs';
 const DETAILS = 'aside.panel';
