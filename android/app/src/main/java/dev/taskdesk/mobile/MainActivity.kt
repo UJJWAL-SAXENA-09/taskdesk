@@ -614,6 +614,7 @@ class MainActivity : ComponentActivity() {
                                             call = if (pairing?.isDemo == true) null else ({ path, method, body -> Api(pairing!!).call(path, method, body).also { if (path == "/api/settings/personal") store.applyPersonalText(it) } }),
                                             models = if (pairing?.isDemo == true) null else ({ Api(pairing!!).models() }),
                                             openBrowser = { store.setTab(Store.Tab.BROWSER) },
+                                            api = if (pairing?.isDemo == true) null else ({ Api(pairing!!) }),
                                         ),
                                         bugReports = bugReports,
                                         pairing = pairing,
