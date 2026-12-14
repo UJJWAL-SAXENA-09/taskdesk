@@ -244,7 +244,15 @@ function setupArtifactSession() {
   // A plain Chrome user agent: Google sign-in refuses browsers that say "Electron".
   const ua = app.userAgentFallback.replace(/\s(Electron|Taskdesk|taskdesk)\/\S+/g, '');
   session.fromPartition(ARTIFACT_PARTITION).setUserAgent(ua);
-  session.fromPartition(WEB_PARTITION).setUserAgent(ua);
+  // Outside sites get no permissions: no clipboard read, microphone, camera, location, notifications, devices or
+  // external protocol handlers (Electron grants every request when no handler is set). Full screen and writing to
+  // the clipboard stay, like a browser tab without prompts.
+  const web = session.fromPartition(WEB_PARTITION);
+  web.setUserAgent(ua);
+  const WEB_ALLOWED = new Set(['fullscreen', 'clipboard-sanitized-write']);
+  web.setPermissionRequestHandler((_wc, permission, cb) => cb(WEB_ALLOWED.has(permission)));
+  web.setPermissionCheckHandler((_wc, permission) => WEB_ALLOWED.has(permission));
+  web.setDevicePermissionHandler(() => false);
 }
 
 // The page may ask to copy the claude.ai sign-in of a Chrome profile into the preview session.

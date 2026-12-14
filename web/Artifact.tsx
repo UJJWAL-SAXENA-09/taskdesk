@@ -121,7 +121,14 @@ const inFrame = (url: string) => isFilePreview(url) || sharePage(url) || (!inEle
  *  refuses them, so only one that says it can. */
 const webInApp = inElectron && typeof window !== "undefined" && typeof (window as Window & { taskdeskApp?: { webPreview?: unknown } }).taskdeskApp?.webPreview === "function";
 /** Another site (not one of the pages above, not Taskdesk's own). */
-const outsideSite = (url: string) => /^https?:\/\//i.test(url) && !PREVIEW_OK.test(url) && !inFrame(url) && (typeof location === "undefined" || !url.startsWith(location.origin + "/"));
+const outsideSite = (url: string) => {
+  if (!/^https?:\/\//i.test(url) || PREVIEW_OK.test(url) || inFrame(url)) return false;
+  try {
+    return typeof location === "undefined" || new URL(url).origin !== location.origin;
+  } catch {
+    return false;
+  }
+};
 /** In a browser another https site shows in a sandboxed <iframe> when it allows frames (server/framecheck.ts asks it). */
 export const outsideFramed = (url: string) => !inElectron && /^https:\/\//i.test(url) && outsideSite(url);
 /** A task's files (/preview/…) show in every client, tailnet pages in a browser too; claude.ai and this computer's
