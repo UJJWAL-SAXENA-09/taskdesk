@@ -234,6 +234,16 @@ test('Settings parity: the phone reads and changes what the web shows on AI prov
   assert.equal(ok('GET', '/api/chromebridge/tabs'), false);
   assert.equal(ok('POST', '/api/chromebridge/tabs/1/share'), false);
   assert.equal(ok('POST', '/api/chromebridge/install/x'), false);
+  // Agent browser › Taskdesk Chrome: state, sites, cookie names, open, send, share; never its settings.
+  assert.equal(ok('GET', '/api/macbrowser'), true);
+  assert.equal(ok('GET', '/api/macbrowser/sites'), true);
+  assert.equal(ok('GET', '/api/macbrowser/preview'), true);
+  for (const p of ['open', 'send', 'share']) assert.equal(ok('POST', `/api/macbrowser/${p}`), true, p);
+  assert.equal(ok('POST', '/api/macbrowser/settings'), false);
+  assert.equal(ok('POST', '/api/macbrowser'), false);
+  assert.equal(ok('GET', '/api/macbrowser/send'), false);
+  assert.equal(ok('POST', '/api/macbrowser/sites'), false);
+  assert.equal(ok('POST', '/api/macbrowser/send/x'), false);
   assert.equal(ok('GET', '/api/import-computer'), true);
   assert.equal(ok('POST', '/api/import-computer/scan'), true);
   assert.equal(ok('POST', '/api/import-computer/run'), true);
@@ -378,7 +388,7 @@ test('Settings parity: Passwords and keys on the phone connects Bitwarden or Kee
   assert.equal(ok('POST', '/api/site-logins/mac/remove'), true);
   // The rest stays the web's (or goes through /api/vault on the phone): reading the page, the setup of a computer,
   // the index, requests and the Mac's dialog.
-  for (const p of ['remove', 'index', 'phone-token', 'computer', 'ask-mac', 'ask-phone', 'deny', 'sync']) assert.equal(ok('POST', `/api/site-logins/${p}`), false, p);
+  for (const p of ['remove', 'index', 'phone-token', 'ask-mac', 'ask-phone', 'deny', 'sync']) assert.equal(ok('POST', `/api/site-logins/${p}`), false, p);
   assert.equal(ok('GET', '/api/site-logins'), false);
   assert.equal(ok('GET', '/api/site-logins/vault'), false);
   assert.equal(ok('POST', '/api/site-logins/mac/approve'), false);
@@ -392,4 +402,9 @@ test('an export file for Import may be as large as the import route reads; other
   assert.equal(bodyLimitOf('/api/passwords/vault'), 1024 * 1024);
   assert.equal(bodyLimitOf('/api/site-logins/vault'), 1024 * 1024);
   assert.equal(bodyLimitOf('/api/upload'), 50 * 1024 * 1024);
+});
+
+test('Settings parity: the phone sets a connected computer up for the vaults', () => {
+  assert.equal(ok('POST', '/api/site-logins/computer'), true);
+  assert.equal(ok('GET', '/api/site-logins/computer'), false);
 });
