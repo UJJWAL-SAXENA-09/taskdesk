@@ -354,3 +354,16 @@ test('Settings › Maintenance parity: the phone reads every device version and 
   // The server's own channel stays POST /api/server-update; a computer's local route is not the phone's.
   assert.equal(ok('POST', '/api/update-channel'), false);
 });
+
+test('the phone may sign a Microsoft account in again with a code: start it, read its code; nothing else of it', () => {
+  assert.equal(ok('POST', '/api/logins/device'), true);
+  assert.equal(ok('GET', '/api/logins/device/ab12cd34'), true);
+  for (const [m, p] of [
+    ['GET', '/api/logins/device'],
+    ['POST', '/api/logins/device/ab12cd34'],
+    ['DELETE', '/api/logins/device/ab12cd34'],
+    ['GET', '/api/logins/login/ab12cd34'],
+    ['GET', '/api/logins/device/ab12cd34/x'],
+    ['POST', '/api/logins/level'],
+  ] as const) assert.equal(ok(m, p), false, `${m} ${p}`);
+});
