@@ -8,7 +8,7 @@ import { watchDictationEdits } from "./dictlearn.ts";
 import { I } from "./icons.tsx";
 import { Button, IconButton } from "./ui/parts.tsx";
 import { askSpeechAgain, clock, micErrorHere, Recorder, voiceBubble, type Recording } from "./voice.ts";
-import { clearError, dropWorking, errorOf, insertAt, previewOf, showBox, watch as watchDictation, working } from "./voicetext.ts";
+import { clearError, dropWorking, errorOf, insertAt, previewOf, retryFailed, showBox, watch as watchDictation, working } from "./voicetext.ts";
 import { getLang, translate, useT } from "./i18n.ts";
 import { installLive, liveLocale, liveStatus, loadLiveLanguage, localRecognition, LivePreview } from "./livetext.ts";
 
@@ -551,6 +551,9 @@ export function DictationState({ box }: { box: string }) {
           <I.close />
         </IconButton>
         <span className="voice-pill-text">{tr("Not transcribed: {error}", { error: d.error ?? "" })}</span>
+        <Button size="sm" variant="ghost" icon={<I.refresh />} onMouseDown={(e) => e.preventDefault()} onClick={() => retryFailed(box)} tip={tr("Try again")}>
+          {tr("Try again")}
+        </Button>
       </div>
     );
   return (
