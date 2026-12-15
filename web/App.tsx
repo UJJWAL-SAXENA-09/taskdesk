@@ -5278,6 +5278,7 @@ export function App() {
         id: "rename",
         label: tr("Rename"),
         group: "This chat",
+        keys: "⌥ R",
         when: !!task,
         run: () =>
           !denied(task, "rename") &&
@@ -6688,7 +6689,7 @@ export function App() {
         report ||
         e.metaKey ||
         e.ctrlKey ||
-        (e.altKey && !(/^Digit[1-9]$/.test(e.code) && !e.shiftKey))
+        (e.altKey && !((/^Digit[1-9]$/.test(e.code) || e.code === "KeyR") && !e.shiftKey))
       )
         return;
       // The reply box is open but lost focus without a click elsewhere (a re-render): letters are text, never shortcuts. Put them into the box.
@@ -6763,7 +6764,10 @@ export function App() {
       // By key position (e.code). Where ⇧7 types "/" (German and other layouts), "/" opens the search first: option 7 is a click there.
       // ⌥1–9 asks the agent to explain an option or next step of the newest card, without picking it (Chat.tsx ExplainBtn).
       if (e.altKey) {
-        if (task) act(() => window.dispatchEvent(new CustomEvent(EXPLAIN, { detail: Number(e.code.slice(5)) - 1 })));
+        if (e.code === "KeyR" && task && !creating && !LIST_PAGES.has(routeRef.current.page))
+          act(() => !denied(task, "rename") && document.querySelector<HTMLButtonElement>(".title-btn")?.click());
+        else if (/^Digit[1-9]$/.test(e.code) && task)
+          act(() => window.dispatchEvent(new CustomEvent(EXPLAIN, { detail: Number(e.code.slice(5)) - 1 })));
         return;
       }
       if (e.key === "/") act(() => searchRef.current?.focus());
