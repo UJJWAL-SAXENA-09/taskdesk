@@ -68,7 +68,7 @@ function kitScript(): string | null {
 /** "PID start-time" in the format lid-awake.sh checks (`ps -o lstart=`, whitespace normalized). */
 function owner(): string {
   try {
-    const start = execFileSync('ps', ['-o', 'lstart=', '-p', String(process.pid)], { encoding: 'utf8' }).trim().split(/\s+/).join(' ');
+    const start = execFileSync('ps', ['-o', 'lstart=', '-p', String(process.pid)], { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } }).trim().split(/\s+/).join(' ');
     return `${process.pid} ${start}`;
   } catch {
     return '';

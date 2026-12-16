@@ -29,7 +29,7 @@ current_state() {
 
 # Start time of a process, whitespace normalized ("" when it is gone).
 started() {
-  ps -o lstart= -p "$1" 2>/dev/null | awk '{$1 = $1; print}'
+  LC_ALL=C ps -o lstart= -p "$1" 2>/dev/null | awk '{$1 = $1; print}'
 }
 
 # "PID start-time" of the nearest claude (or node) ancestor, the process that runs this hook.
